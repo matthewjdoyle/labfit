@@ -52,12 +52,15 @@ def make_plot_customisation() -> None:
 
     result = fit_curve("linear", x, y, sigma, label="Measurements")
     plot = plot_fit(
-        result, show_residuals=False, title="Customised linear fit",
-        xlabel="x", ylabel="Signal",
+        result,
+        show_residuals=False,
+        title="Customised linear fit",
+        xlabel="x",
+        ylabel="Signal",
     )
     ax = plot.axes
     handles, labels = ax.get_legend_handles_labels()
-    artists = dict(zip(labels, handles))
+    artists = dict(zip(labels, handles, strict=True))
 
     # The measurement handle contains the markers, caps and error bars.
     markers, caps, bars = artists["Measurements"].lines
