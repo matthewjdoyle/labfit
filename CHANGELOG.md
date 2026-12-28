@@ -5,7 +5,7 @@ All notable changes to LabFit are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.2.0] - Unreleased
+## [0.3.0] - 2026-12-28
 
 ### Breaking
 - File error inference now emits UncertaintyInferenceWarning. Poisson inference
@@ -25,23 +25,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   levels raise ValueError instead of producing invalid band endpoints.
 - Unweighted fits now return NaN for `reduced_chi2` and `p_value`. Use
   `residual_variance` for the unweighted SSR per degree of freedom in squared y units.
-- Renamed the internal `labfit.fit` submodule to `labfit._fit` to resolve the
-  naming collision with the public `labfit.fit` function. The two public entry
-  points are now `fit(x, y, *, model=...)` (arrays/CSV first) and
-  `fit_curve(model, x, y, y_err, ...)` (model first).
-- Removed the `quick_fit` and `fit_to_model` aliases — both were thin wrappers
-  around `fit`. Use `fit` directly.
-- Removed `labfit.utils.load_csv` (returned a 5-tuple). Use `labfit.io.load_csv`
-  (returns a `DataSeries`) everywhere.
-- Removed `labfit.utils.as_array` (a trivial `np.asarray` wrapper with no added
-  value).
-- Dropped the `ysigma` keyword from `fit` and `_fit_single`; use `sigma`.
-- `DataSeries.y_err` is now a read-only alias for `sigma`; `sigma` is the
-  canonical field.
-- `FitResult.__repr__` now produces a concise single-line representation
-  distinct from the human-readable `__str__`.
-- `plot.py` no longer forces the `Agg` matplotlib backend at import time. Callers
-  (or tests) that need a non-interactive backend should set it themselves.
 
 ### Added
 - Inline types for fitting, loading, plotting, built-in models, uncertainty
@@ -59,17 +42,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `absolute_sigma` fitting option and result flag: use `True` for absolute
   measurement uncertainties, or the compatible default `False` to estimate
   a common noise scale from residuals. Applies to correlated errors and weights.
-- `LICENSE` file (MIT).
-- `CHANGELOG.md` and `CONTRIBUTING.md`.
-- `FitResult.is_weighted` flag indicating whether the fit used y-uncertainties.
-- Confidence/prediction bands on fit lines via `show_ci` / `ci_level` /
-  `prediction` parameters on `plot_fit`.
-- Numerical-Jacobian fallback in `propagate_errors` when `jacobian` is omitted
-  but `covariance` is provided.
-- Completed automatic initial guesses for `sinc`, `exponential_rise`,
-  `double_exponential`, `moffat`, `gaussian_baseline`, `bimodal_gaussian`.
+- `style` option on `plot_fit`, `plot_result` and `plot_multi_fit`: `"default"`,
+  `"publication"` (boxed frame), or `None` to use the active Matplotlib theme.
+- `plot_multi_fit(..., sharey=True)` matches y-limits across panels.
 
 ### Changed
+- Refreshed default plots: open frames, axis limits that end on labelled ticks,
+  fit lines coloured to match their data, and marker sizes that adapt to point
+  spacing and error bars. Pass `style="publication"` for a boxed frame.
+- Overlaid fits that share a `DataSeries` draw its observations once and use
+  different line styles.
+- Plotting functions no longer change global Matplotlib settings, and draw into
+  a supplied Axes without replacing it. `Plotter.save` applies the figure
+  style's resolution and tight bounding box unless overridden.
 - Mypy now checks untyped function bodies and rejects incomplete function
   annotations throughout the package. Added positive/negative consumer typing
   regressions and aligned the contributor policy with enforced settings.
@@ -81,12 +66,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   correlated linear/Gaussian fits, and confidence/prediction-band calculations.
 - Unweighted fits warn that chi-square statistics are unavailable, and summaries
   show residual variance without measurement-error advice.
-- `Dataset` uses the generated `@dataclass` `__init__` instead of a manual
-  override.
-- `use_publication_style` applies rcParams via a context manager instead of
-  mutating global matplotlib state.
-- Refactored `_initial_guess` into a per-model guess registry.
-- Consolidated `mypy`, `ruff`, and `coverage` configuration into `pyproject.toml`.
 
 ### Fixed
 - Files with zero counts now load with positive finite counting-error estimates
@@ -118,6 +97,51 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Preserve asymmetric error bars and show marginal errors for covariance inputs.
 - Corrected chi-square interpretation and half-life propagation documentation.
 - Read the documentation version from pyproject.toml.
+
+## [0.2.0] - 2026-07-22
+
+### Breaking
+- Renamed the internal `labfit.fit` submodule to `labfit._fit` to resolve the
+  naming collision with the public `labfit.fit` function. The two public entry
+  points are now `fit(x, y, *, model=...)` (arrays/CSV first) and
+  `fit_curve(model, x, y, y_err, ...)` (model first).
+- Removed the `quick_fit` and `fit_to_model` aliases — both were thin wrappers
+  around `fit`. Use `fit` directly.
+- Removed `labfit.utils.load_csv` (returned a 5-tuple). Use `labfit.io.load_csv`
+  (returns a `DataSeries`) everywhere.
+- Removed `labfit.utils.as_array` (a trivial `np.asarray` wrapper with no added
+  value).
+- Dropped the `ysigma` keyword from `fit` and `_fit_single`; use `sigma`.
+- `DataSeries.y_err` is now a read-only alias for `sigma`; `sigma` is the
+  canonical field.
+- `FitResult.__repr__` now produces a concise single-line representation
+  distinct from the human-readable `__str__`.
+- `plot.py` no longer forces the `Agg` matplotlib backend at import time. Callers
+  (or tests) that need a non-interactive backend should set it themselves.
+
+### Added
+- `LICENSE` file (MIT).
+- `CHANGELOG.md` and `CONTRIBUTING.md`.
+- `FitResult.is_weighted` flag indicating whether the fit used y-uncertainties.
+- Confidence/prediction bands on fit lines via `show_ci` / `ci_level` /
+  `prediction` parameters on `plot_fit`.
+- Numerical-Jacobian fallback in `propagate_errors` when `jacobian` is omitted
+  but `covariance` is provided.
+- Completed automatic initial guesses for `sinc`, `exponential_rise`,
+  `double_exponential`, `moffat`, `gaussian_baseline`, `bimodal_gaussian`.
+
+### Changed
+- `reduced_chi2` is now accompanied by `is_weighted`; when no uncertainties are
+  provided a `UserWarning` is emitted clarifying that the value is the
+  unweighted SSR per degree of freedom, not a true reduced χ².
+- `Dataset` uses the generated `@dataclass` `__init__` instead of a manual
+  override.
+- `use_publication_style` applies rcParams via a context manager instead of
+  mutating global matplotlib state.
+- Refactored `_initial_guess` into a per-model guess registry.
+- Consolidated `mypy`, `ruff`, and `coverage` configuration into `pyproject.toml`.
+
+### Fixed
 - `DataSeries` no longer maintains duplicate `sigma`/`y_err` sync logic.
 - `_model_wrapper` no longer resolves the model twice.
 - Singular covariance matrices now emit a `UserWarning` instead of silently
