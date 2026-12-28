@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "labfit"
-version = "0.2.0"
+version = "0.3.0"
 description = "Student-friendly least-squares curve fitting for Python"
 readme = "README.md"
 license = {text = "MIT"}
