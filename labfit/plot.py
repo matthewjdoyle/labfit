@@ -35,7 +35,7 @@ _OKABE_ITO = [
 # ── Publication style ──────────────────────────────────────────────
 
 
-_PUBLICATION_RC = {
+_PUBLICATION_RC: dict[Any, Any] = {
     "font.family": "sans-serif",
     "font.sans-serif": ["DejaVu Sans"],
     "font.size": 9.5,
@@ -71,7 +71,7 @@ _PUBLICATION_RC = {
     "lines.markersize": 5.5,
 }
 
-_DEFAULT_RC = {
+_DEFAULT_RC: dict[Any, Any] = {
     **_PUBLICATION_RC,
     "axes.spines.top": False,
     "axes.spines.right": False,
@@ -116,8 +116,13 @@ def _align_axis_limits(*axes: Axes) -> None:
         ax.xaxis.set_major_locator(_AlignedLocator())
         ax.yaxis.set_major_locator(_AlignedLocator())
         # Allow the autoscale margin to stop at zero for data starting there.
-        cast(list[float], ax.patch.sticky_edges.x).append(0.0)
-        cast(list[float], ax.patch.sticky_edges.y).append(0.0)
+        # Matplotlib 3.11 ignores sticky edges on ax.patch, so use a separate artist.
+        origin = Artist()
+        origin.set_in_layout(False)
+        sticky_edges: Any = origin.sticky_edges
+        sticky_edges.x.append(0.0)
+        sticky_edges.y.append(0.0)
+        ax.add_artist(origin)
 
 
 def _set_save_defaults(plotter: Plotter, style: _Style) -> None:
@@ -270,6 +275,7 @@ def _plot_legend(ax: Axes) -> None:
 
 def _plot_series(ax: Axes, series: DataSeries, index: int, *, color: str | None = None) -> None:
     """Plot data series with error bars and caps using Okabe-Ito colours."""
+    yerr: np.ndarray | None
     if series.sigma_cov is not None:
         yerr = np.sqrt(np.diag(series.sigma_cov))
     elif series.sigma_low is not None and series.sigma_high is not None:
